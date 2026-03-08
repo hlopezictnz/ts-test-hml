@@ -19,7 +19,7 @@ export const App = () => {
 
   return (
     <main className={styles.main}>
-      <Header />
+      <Header onInsightCreated={fetchInsights} />
       <Insights className={styles.insights} insights={insights} />
     </main>
   );
