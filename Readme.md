@@ -64,3 +64,33 @@ deno lint
 ```
 deno fmt
 ```
+
+## Implementation Notes
+
+### What was done
+
+1. **Bug fixes:**
+   - `ctx.response.body = 200` was overwriting the response body instead of setting the HTTP status code on the list-insights route
+   - `useState<Insight>([])` was typed as a single object but used as an array — changed to `Insight[]`
+   - `fetch().then(res => setInsights(res.json()))` was passing a Promise instead of resolved data — added proper `.then()` chain
+   - Client schema used `brandId`/`date` but server sends `brand`/`createdAt` — aligned client to match server
+   - `insertStatement()` in table helpers used string concatenation (SQL injection risk) — replaced with parameterized queries
+   - Added 404 handling for insight-not-found on the lookup route
+   - Properly typed `ctx.params` and removed blanket `no-explicit-any` lint suppression
+   - Database table was never initialised on startup — added `CREATE TABLE IF NOT EXISTS` in `main.ts`
+
+2. **New endpoints:**
+   - `POST /insights` — creates an insight with `{ brand, text }` body. Server sets `createdAt`. Returns 201 with the created resource, or 400 on invalid input.
+   - `DELETE /insights/:id` — deletes an insight by id. Returns 204 on success, 404 if not found.
+
+3. **Frontend integration:**
+   - AddInsight modal form wired to `POST /api/insights` with controlled brand select and text textarea
+   - Delete (trash icon) wired to `DELETE /api/insights/:id`
+   - Insights list refetches after create or delete operations
+
+### Trade-offs
+
+- **Simple refetch-all** after mutations instead of optimistic updates — keeps state management straightforward with no extra complexity for this scale
+- **`createdAt` set server-side** — the server is the source of truth for timestamps, not the client
+- **No new dependencies** — everything was implemented with the existing Oak, SQLite, React, and Zod stack
+- **Kept the existing project structure** — new operations follow the same patterns as `list-insights` and `lookup-insight` for consistency
