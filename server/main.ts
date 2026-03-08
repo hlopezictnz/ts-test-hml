@@ -1,4 +1,3 @@
-// deno-lint-ignore-file no-explicit-any
 import { Database } from "@db/sqlite";
 import * as oak from "@oak/oak";
 import * as path from "@std/path";
@@ -31,14 +30,19 @@ router.get("/_health", (ctx) => {
 router.get("/insights", (ctx) => {
   const result = listInsights({ db });
   ctx.response.body = result;
-  ctx.response.body = 200;
+  ctx.response.status = 200;
 });
 
 router.get("/insights/:id", (ctx) => {
-  const params = ctx.params as Record<string, any>;
-  const result = lookupInsight({ db, id: params.id });
-  ctx.response.body = result;
-  ctx.response.status = 200;
+  const id = Number(ctx.params.id);
+  const result = lookupInsight({ db, id });
+  if (result) {
+    ctx.response.body = result;
+    ctx.response.status = 200;
+  } else {
+    ctx.response.status = 404;
+    ctx.response.body = { error: "Insight not found" };
+  }
 });
 
 router.get("/insights/create", (ctx) => {
