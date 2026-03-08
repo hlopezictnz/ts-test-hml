@@ -6,6 +6,7 @@ import createInsight from "./operations/create-insight.ts";
 import deleteInsight from "./operations/delete-insight.ts";
 import listInsights from "./operations/list-insights.ts";
 import lookupInsight from "./operations/lookup-insight.ts";
+import { createTable } from "./tables/insights.ts";
 
 console.log("Loading configuration");
 
@@ -19,6 +20,8 @@ console.log(`Opening SQLite database at ${dbFilePath}`);
 
 await Deno.mkdir(path.dirname(dbFilePath), { recursive: true });
 const db = new Database(dbFilePath);
+
+db.exec(createTable);
 
 console.log("Initialising server");
 

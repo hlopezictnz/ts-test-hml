@@ -77,6 +77,7 @@ deno fmt
    - `insertStatement()` in table helpers used string concatenation (SQL injection risk) — replaced with parameterized queries
    - Added 404 handling for insight-not-found on the lookup route
    - Properly typed `ctx.params` and removed blanket `no-explicit-any` lint suppression
+   - Database table was never initialised on startup — added `CREATE TABLE IF NOT EXISTS` in `main.ts`
 
 2. **New endpoints:**
    - `POST /insights` — creates an insight with `{ brand, text }` body. Server sets `createdAt`. Returns 201 with the created resource, or 400 on invalid input.
