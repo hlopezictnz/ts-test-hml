@@ -3,6 +3,7 @@ import * as oak from "@oak/oak";
 import * as path from "@std/path";
 import { Port } from "../lib/utils/index.ts";
 import createInsight from "./operations/create-insight.ts";
+import deleteInsight from "./operations/delete-insight.ts";
 import listInsights from "./operations/list-insights.ts";
 import lookupInsight from "./operations/lookup-insight.ts";
 
@@ -62,8 +63,15 @@ router.post("/insights", async (ctx) => {
   ctx.response.status = 201;
 });
 
-router.get("/insights/delete", (ctx) => {
-  // TODO
+router.delete("/insights/:id", (ctx) => {
+  const id = Number(ctx.params.id);
+  const deleted = deleteInsight({ db, id });
+  if (deleted) {
+    ctx.response.status = 204;
+  } else {
+    ctx.response.status = 404;
+    ctx.response.body = { error: "Insight not found" };
+  }
 });
 
 const app = new oak.Application();
