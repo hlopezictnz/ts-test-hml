@@ -2,6 +2,7 @@ import { Database } from "@db/sqlite";
 import * as oak from "@oak/oak";
 import * as path from "@std/path";
 import { Port } from "../lib/utils/index.ts";
+import createInsight from "./operations/create-insight.ts";
 import listInsights from "./operations/list-insights.ts";
 import lookupInsight from "./operations/lookup-insight.ts";
 
@@ -45,8 +46,20 @@ router.get("/insights/:id", (ctx) => {
   }
 });
 
-router.get("/insights/create", (ctx) => {
-  // TODO
+router.post("/insights", async (ctx) => {
+  const body = await ctx.request.body.json();
+  const brand = Number(body.brand);
+  const text = String(body.text ?? "");
+
+  if (!Number.isInteger(brand) || brand < 0 || !text.trim()) {
+    ctx.response.status = 400;
+    ctx.response.body = { error: "Invalid input: brand (integer >= 0) and text (non-empty string) are required" };
+    return;
+  }
+
+  const result = createInsight({ db, brand, text });
+  ctx.response.body = result;
+  ctx.response.status = 201;
 });
 
 router.get("/insights/delete", (ctx) => {
