@@ -1,3 +1,5 @@
+import type { Database } from "@db/sqlite";
+
 export const createTable = `
   CREATE TABLE insights (
     id INTEGER PRIMARY KEY ASC NOT NULL,
@@ -20,5 +22,6 @@ export type Insert = {
   text: string;
 };
 
-export const insertStatement = (item: Insert) =>
-  `INSERT INTO insights (brand, createdAt, text) VALUES (${item.brand}, '${item.createdAt}', '${item.text}')`;
+export const insertRow = (db: Database, item: Insert): void => {
+  db.sql`INSERT INTO insights (brand, createdAt, text) VALUES (${item.brand}, ${item.createdAt}, ${item.text})`;
+};
